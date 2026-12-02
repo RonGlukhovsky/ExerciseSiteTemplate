@@ -29,8 +29,8 @@ if (R) {
        ולא ברירת מחדל. שתי האזהרות כאן תופסות את שני הכיוונים של הבלבול. */
     const cells = (s.rows || []).flat();
     const pairs = cells.filter(c => /\$[^$]+\$/.test(c)).length;
-    if (!s.math && pairs)
-      console.warn(`אזהרה: בדף העזר, בחלק "${s.name}" יש ${pairs} תאים עם $...$ אבל אין "math": true — הם יוצגו כטקסט. הוסיפו את הדגל אם אלה נוסחאות.`);
+    if (s.math === undefined && pairs)
+      console.warn(`אזהרה: בדף העזר, בחלק "${s.name}" יש ${pairs} תאים עם $...$ אבל אין "math": true — הם יוצגו כטקסט. הוסיפו את הדגל אם אלה נוסחאות, או "math": false אם זה תחביר וההודעה מיותרת.`);
     if (s.math) {
       const odd = cells.filter(c => (c.match(/\$/g) || []).length % 2).length;
       if (odd)
