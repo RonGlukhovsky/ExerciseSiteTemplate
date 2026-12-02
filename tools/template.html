@@ -1315,10 +1315,11 @@ function hlEsc(s, q) {
     esc(s.slice(i + q.length));
 }
 
-/* תא בדף העזר יכול להכיל נוסחה בין $...$ — דף נוסחאות של קורס מתמטי הוא
-   בדיוק זה. הנוסחה מרונדרת ולא מסומנת בחיפוש; הטקסט שסביבה כן. */
-function refCell(s, q) {
-  if (!s.includes('$')) return hlEsc(s, q);
+/* תא בדף העזר יכול להכיל נוסחה בין $...$, אבל רק בחלק שסומן "math": true.
+   זה לא ברירת מחדל בכוונה: ב-$ פותח כל שם רגיסטר באסמבלי, ודף הוראות של
+   קורס ארכיטקטורה מלא ב-$rs ו-$rt. הנוסחה מרונדרת ולא מסומנת בחיפוש. */
+function refCell(s, q, math) {
+  if (!math || !s.includes('$')) return hlEsc(s, q);
   return s.split(/\$([^$]+)\$/).map((part, i) =>
     i % 2 ? renderMath({ tex: part, display: false }) : hlEsc(part, q)
   ).join('');
@@ -1338,7 +1339,7 @@ function renderRef() {
           s.columns.map(c => '<th>' + esc(c) + '</th>').join('') +
           '</tr></thead><tbody>' +
           rows.map(r => '<tr>' + r.map((c, i) =>
-            '<td' + ((s.mono || [])[i] ? ' class="mono"' : '') + '>' + refCell(c, q) + '</td>'
+            '<td' + ((s.mono || [])[i] ? ' class="mono"' : '') + '>' + refCell(c, q, s.math) + '</td>'
           ).join('') + '</tr>').join('') +
           '</tbody></table></div>';
       }
