@@ -7,6 +7,7 @@ const ROOT   = path.join(__dirname, '..');
 const COURSE = path.join(ROOT, 'data', 'course.json');
 const DATA   = path.join(ROOT, 'data', 'questions.json');
 const SOLS   = path.join(ROOT, 'data', 'solutions.md');
+const REF    = path.join(ROOT, 'data', 'reference.json');
 const THEMES = path.join(__dirname, 'themes.json');
 const TPL    = path.join(__dirname, 'template.html');
 const OUT    = path.join(ROOT, 'index.html');
@@ -16,6 +17,15 @@ const die = msg => { console.error('שגיאה: ' + msg); process.exit(1); };
 const C = JSON.parse(fs.readFileSync(COURSE, 'utf8'));
 const T = JSON.parse(fs.readFileSync(THEMES, 'utf8'));
 const D = JSON.parse(fs.readFileSync(DATA, 'utf8'));
+
+/* דף עזר — אופציונלי. בלעדיו הכפתור בכותרת פשוט לא נבנה. */
+const R = fs.existsSync(REF) ? JSON.parse(fs.readFileSync(REF, 'utf8')) : null;
+if (R) {
+  for (const s of R.sections || []) {
+    if (s.type === 'table' && (s.rows || []).some(r => r.length !== s.columns.length))
+      die(`בדף העזר, בחלק "${s.name}" יש שורה שמספר התאים בה שונה ממספר העמודות (${s.columns.length}).`);
+  }
+}
 
 /* ---------- ערכת הנושא ----------
    כל האפורים נגזרים מגוון אחד. המספרים כאן משחזרים את הפלטה שנבדקה
@@ -128,32 +138,39 @@ for (const id of Object.keys(SOLTEXT)) if (isStub(SOLTEXT[id]) || !known.has(id)
    מכיל מקף, ולכן אי אפשר לפצל על המקף האחרון בעיוורון: 06-2.png הוא השאלה
    06-2 בעמוד יחיד. ההכרעה היא מול רשימת המזהים המוכרים. */
 const IMG = /\.(png|jpg|jpeg|webp)$/i;
-const SOLIMG = {};
-const IMGDIR = path.join(ROOT, 'solutions');
-if (fs.existsSync(IMGDIR)) {
-  for (const f of fs.readdirSync(IMGDIR)) {
+
+/* סורק תיקיית צילומים אחת ומחזיר מיפוי מזהה ← רשימת קבצים לפי סדר העמודים.
+   משמש גם לפתרונות וגם לתרגילים: ניסוח שאלה נפרס על כמה עמודים בדיוק כמו
+   פתרון ארוך. */
+function scanShots(dir, label) {
+  const out = {};
+  const abs = path.join(ROOT, dir);
+  if (!fs.existsSync(abs)) return out;
+  for (const f of fs.readdirSync(abs)) {
     if (!IMG.test(f)) continue;
     let id = f.replace(IMG, ''), page = 0;
     if (!known.has(id)) {
       const p = id.match(/^(.+)-(\d+)$/);
       if (p) { id = p[1]; page = +p[2]; }
     }
-    (SOLIMG[id] = SOLIMG[id] || []).push({ f, i: page });
+    (out[id] = out[id] || []).push({ f, i: page });
   }
-  for (const id of Object.keys(SOLIMG)) {
-    SOLIMG[id].sort((a, b) => a.i - b.i);
-    SOLIMG[id] = SOLIMG[id].map(x => 'solutions/' + x.f);
+  for (const id of Object.keys(out)) {
+    out[id].sort((a, b) => a.i - b.i);
+    out[id] = out[id].map(x => dir + '/' + x.f);
   }
+  const stray = Object.keys(out).filter(id => !known.has(id));
+  if (stray.length) console.warn(`אזהרה: תמונות ${label} למזהים שלא קיימים: ${stray.join(', ')}`);
+  stray.forEach(id => delete out[id]);
+  return out;
 }
-const strayImgs = Object.keys(SOLIMG).filter(id => !known.has(id));
-if (strayImgs.length) console.warn(`אזהרה: תמונות פתרון למזהים שלא קיימים: ${strayImgs.join(', ')}`);
-strayImgs.forEach(id => delete SOLIMG[id]);
+
+const SOLIMG = scanShots('solutions', 'פתרון');
 
 /* אילו תרגילים קיימים בפועל. ההצגה נגזרת מהקובץ ולא מדגל בנתונים, כדי
    ששאלה שיתווסף לה קובץ תתחיל להופיע מעצמה. */
-const EXDIR = path.join(ROOT, 'exercises');
-const HASEX = !fs.existsSync(EXDIR) ? [] :
-  fs.readdirSync(EXDIR).filter(f => IMG.test(f)).map(f => f.replace(IMG, '')).filter(id => known.has(id));
+const EXIMG = scanShots('exercises', 'תרגיל');
+const HASEX = Object.keys(EXIMG);
 
 /* ---------- הרכבה ---------- */
 const parts = [...new Set(D.weeks.map(w => w.part).filter(Boolean))];
@@ -170,8 +187,24 @@ const J = v => JSON.stringify(v);
    הייתה נמעכת ל-$...$ ומרונדרת כנוסחה בתוך שורה. */
 const inject = (src, token, value) => src.split(token).join(value);
 
+/* משפט הפתיחה. ברירת המחדל מתארת קורס עם סילבוס שבועי; קורס שבנוי אחרת
+   (למשל אוסף מועדי בחינה) יכול לכתוב משפט משלו בשדה sub ב-course.json. */
+const SUB = C.sub || `כל תרגילי הסילבוס מ<b>${unit.one} ${D.weeks[0].n}–${D.weeks[D.weeks.length - 1].n}</b> — ` +
+  `${D.weeks.length} ${unit.many}, ${live.length} שאלות — ממופים אל נושאי הקורס, עם התרגיל עצמו והפתרון ` +
+  `בתוך הדף. סמנו שאלה כדי לסמן שנפתרה; ההתקדמות נשמרת בדפדפן.`;
+
+/* שורת הסיום. רשימת האשכולות נגזרת מהקונפיגורציה — קודם היא הייתה כתובה
+   קשיח בתבנית, ולכן כל אתר חדש הציג את האשכולות של הקורס שממנו נולדה. */
+const FOOTNOTE = C.footnote ||
+  'כל כרטיס פותח את <b>התרגיל</b> ואת <b>הפתרון</b> בתוך הדף. ' +
+  'התרגילים יושבים ב־<code>exercises/</code>, הפתרונות ב־<code>solutions/</code>.';
+const BANDLIST = 'אשכולות: ' + BANDS.map(b => b.heb).join(' &middot; ');
+
 const filled = [
   ['__TITLE__',      C.title],
+  ['__SUB__',        SUB],
+  ['__FOOTNOTE__',   FOOTNOTE],
+  ['__BANDLIST__',   BANDLIST],
   ['__EYEBROW__',    C.eyebrow || ''],
   ['__H1__',         C.h1 || 'מעקב תרגילים לפי נושאים'],
   ['__PALETTE__',    PALETTE],
@@ -192,7 +225,9 @@ const filled = [
   ['__Q__',          J(qs)],
   ['__SOL__',        J(SOLTEXT)],
   ['__SOLIMG__',     J(SOLIMG)],
-  ['__HASEX__',      J(HASEX)],
+  ['__EXIMG__',      J(EXIMG)],
+  ['__REFERENCE__',  J(R)],
+  ['__REFBTN__',     R ? `<button class="theme-btn" id="refBtn" type="button">${R.button || 'דף עזר'}</button>` : ''],
   ['__PARTCHIPS__',  PARTCHIPS],
   ['__WEEKSPAN__',   `${D.weeks[0].n}–${D.weeks[D.weeks.length - 1].n}`],
   ['__NWEEKS__',     String(D.weeks.length)],

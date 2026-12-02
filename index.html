@@ -119,10 +119,14 @@
 
   .masthead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; }
   .masthead > div { flex: 1 1 460px; }
+  /* שורת העל יכולה להכיל עברית (שם המוסד והמחלקה). גופן מונוספייס עם מרווח
+     אותיות של .14em מפרק מילה עברית לאותיות בודדות, ולכן כאן גופן הטקסט
+     הרגיל ומרווח עדין; המונוספייס נשאר למזהים שהם באמת לטיניים. */
   .eyebrow {
-    font-family: var(--mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase;
-    color: var(--faint); direction: ltr; text-align: start; margin-block-end: 6px;
+    font-family: var(--heb); font-size: 11.5px; letter-spacing: .04em;
+    color: var(--faint); text-align: start; margin-block-end: 7px;
   }
+  .eyebrow bdi { font-family: var(--mono); letter-spacing: .1em; }
   h1 { font-size: clamp(25px, 3.6vw, 38px); line-height: 1.12; font-weight: 800; letter-spacing: -.015em; margin: 0; text-wrap: balance; }
   .sub { color: var(--dim); font-size: 14.5px; margin-block-start: 7px; max-inline-size: 60ch; }
   .sub b { color: var(--text); font-weight: 700; }
@@ -135,12 +139,15 @@
   .theme-btn:disabled { opacity: .4; cursor: default; }
   .theme-btn:disabled:hover { color: var(--dim); border-color: var(--line); }
 
+  /* שורה אחת: המספר מוביל, הגרף באמצע, שאר המונים בסוף. קודם הגרף תפס
+     שורה שלמה בגובה 46px והקופסה יצאה גבוהה וכמעט ריקה. */
   .meter {
     background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
-    padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 10px 24px;
-    align-items: baseline; justify-content: space-between; box-shadow: var(--shadow);
+    padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 12px 26px;
+    align-items: center; justify-content: space-between; box-shadow: var(--shadow);
   }
-  .meter-graph { flex: 1 0 100%; block-size: 46px; inline-size: 100%; display: block; }
+  .meter-graph { flex: 1 1 240px; block-size: 34px; min-inline-size: 170px; display: block; }
+  @media (max-width: 720px) { .meter-graph { flex-basis: 100%; } }
   .meter-graph .track { stroke: var(--line); }
   .meter-graph .live  { stroke: var(--accent); }
   .meter-graph path { fill: none; vector-effect: non-scaling-stroke;
@@ -153,9 +160,9 @@
   .meter-graph .p1 { stroke-width: 2; stroke-dasharray: 5 3.5; }
   .meter-graph .axis  { stroke-width: 1; opacity: .45; }
   .meter-graph .ticks { stroke-width: 1; opacity: .55; }
-  .meter-nums { display: flex; align-items: baseline; gap: 10px; font-family: var(--mono); }
-  .meter-nums .big { font-size: 30px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .meter-nums .of { font-size: 14px; color: var(--faint); }
+  .meter-nums { display: flex; align-items: baseline; gap: 9px; font-family: var(--mono); flex: 0 0 auto; }
+  .meter-nums .big { font-size: 28px; font-weight: 700; letter-spacing: -.03em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .meter-nums .of { font-size: 13.5px; color: var(--faint); }
   .meter-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--dim); font-family: var(--mono); }
   .meter-meta b { color: var(--text); font-variant-numeric: tabular-nums; }
 
@@ -201,17 +208,17 @@
     overscroll-behavior: contain;   /* גלילה בתוך הטבלה לא "בורחת" לדף */
   }
   /* color מפורש על הטבלה — הגנה נוספת מפני ירושת צבע חסרה */
-  table {
+  #matrix {
     border-collapse: separate; border-spacing: 0; inline-size: auto; min-inline-size: 100%;
     color: var(--text); background: var(--surface);
   }
 
-  thead th {
+  #matrix thead th {
     position: sticky; top: 0; z-index: 3; background: var(--surface-2);
     border-block-end: 1px solid var(--line); padding: 10px 12px; text-align: start;
     vertical-align: bottom; inline-size: 268px; min-inline-size: 268px;
   }
-  thead th.corner {
+  #matrix thead th.corner {
     inset-inline-start: 0; z-index: 5; min-inline-size: 208px; inline-size: 208px;
     border-inline-end: 1px solid var(--line);
   }
@@ -224,15 +231,15 @@
   .col-bar > i { display: block; block-size: 100%; background: var(--accent); }
   .corner-title { font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
 
-  tbody th {
+  #matrix tbody th {
     position: sticky; inset-inline-start: 0; z-index: 2; background: var(--surface);
     text-align: start; vertical-align: top; padding: 12px; border-inline-end: 1px solid var(--line);
     border-block-end: 1px solid var(--line-soft); min-inline-size: 208px; inline-size: 208px;
   }
-  tbody td { vertical-align: top; padding: 9px; border-block-end: 1px solid var(--line-soft); border-inline-start: 1px solid var(--line-soft); }
+  #matrix tbody td { vertical-align: top; padding: 9px; border-block-end: 1px solid var(--line-soft); border-inline-start: 1px solid var(--line-soft); }
 
-  tr.band > th, tr.band > td { background: var(--bg); padding: 7px 12px; border-block: 1px solid var(--line); }
-  tr.band > th { position: sticky; inset-inline-start: 0; z-index: 2; }
+  #matrix tr.band > th, #matrix tr.band > td { background: var(--bg); padding: 7px 12px; border-block: 1px solid var(--line); }
+  #matrix tr.band > th { position: sticky; inset-inline-start: 0; z-index: 2; }
   .band-name {
     display: flex; align-items: center; gap: 9px; font-family: var(--mono);
     font-size: 10.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--dim);
@@ -246,7 +253,7 @@
     font-family: var(--mono); font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums;
     margin-block-start: 5px; display: flex; align-items: center; gap: 7px; justify-content: flex-end;
   }
-  tbody tr[data-band] th::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 3px; background: var(--band-hue); }
+  #matrix tbody tr[data-band] th::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 3px; background: var(--band-hue); }
   tr[data-band="basics"] { --band-hue: var(--band-basics); }
   tr[data-band="methods"] { --band-hue: var(--band-methods); }
   tr[data-band="apps"] { --band-hue: var(--band-apps); }
@@ -398,6 +405,52 @@
     display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center;
   }
   .drawer-body { overflow: auto; padding: 18px 20px 40px; flex: 1 1 auto; overscroll-behavior: contain; }
+
+  /* ---------- דף העזר ----------
+     נפתח מהצד השני של המסך, כדי שאפשר יהיה להחזיק אותו פתוח ליד מגירת
+     השאלה בלי שהשניים יכסו זה את זה. */
+  .drawer.ref { inset-inline-start: auto; inset-inline-end: 0; inline-size: min(760px, 100vw);
+    border-inline-end: 0; border-inline-start: 1px solid var(--line); }
+  .ref-tools {
+    display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center;
+    padding: 11px 20px; border-block-end: 1px solid var(--line); flex: 0 0 auto;
+  }
+  .ref-tools input {
+    flex: 1 1 200px; min-inline-size: 0; font: inherit; font-size: 13px;
+    padding: 7px 11px; border: 1px solid var(--line); border-radius: 5px;
+    background: var(--surface); color: var(--text); font-family: var(--heb);
+  }
+  .ref-tools input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ref-sec { margin-block-end: 30px; }
+  .ref-sec[hidden] { display: none; }
+  .ref-count { font-size: 12px; color: var(--faint); margin-block-end: 8px; }
+  .ref-table { inline-size: 100%; border-collapse: collapse; font-size: 13px; }
+  .ref-table th {
+    text-align: start; font-size: 11px; letter-spacing: .06em; color: var(--faint);
+    font-weight: 700; padding: 6px 10px; border-block-end: 1px solid var(--line);
+    position: sticky; inset-block-start: 0; background: var(--surface); z-index: 1;
+  }
+  .ref-table td { padding: 7px 10px; border-block-end: 1px solid var(--line-soft); vertical-align: top; }
+  .ref-table tr:hover td { background: var(--surface-2); }
+  /* ההוראות והרגיסטרים הם קוד: גופן אחיד וכיוון שמאל-ימין, אחרת
+     "$t0 – $t7" מתהפך ו-"imm($rs)" מאבד את הסוגריים במקום הנכון. */
+  .ref-table td.mono {
+    font-family: var(--mono); font-size: 12.5px; direction: ltr; text-align: start;
+  }
+  /* רק העמודה הראשונה אסור לה להישבר — שם ההוראה או הרגיסטר. אם גם
+     עמודת המשמעות לא נשברת, הטבלה מתרחבת מעבר לרוחב הפאנל ועמודת
+     ההערות נחתכת. */
+  .ref-table td:first-child.mono { white-space: nowrap; }
+  .ref-scroll { overflow-x: auto; }
+  .ref-table mark { background: var(--star); color: inherit; border-radius: 2px; padding: 0 1px; }
+  .ref-code {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.7; direction: ltr; text-align: start;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px;
+    padding: 12px 14px; overflow-x: auto; white-space: pre;
+  }
+  .ref-empty { font-size: 13px; color: var(--dim); padding: 18px 0; }
+  .ref-scans { margin-block-start: 26px; font-size: 12.5px; color: var(--dim); }
+  .ref-scans a { color: var(--accent); }
   .drawer-lead {
     margin: 0 0 20px; font-size: 13.5px; line-height: 1.6; color: var(--dim);
     border-inline-start: 3px solid var(--line); padding-inline-start: 12px;
@@ -515,8 +568,8 @@
   @media (max-width: 720px) {
     .page { padding: 16px 10px 12px; }
     /* עמודת הנושא מצטמצמת כדי שיישאר רוחב אמיתי לעמודת השבוע */
-    thead th.corner, tbody th { min-inline-size: 116px; inline-size: 116px; padding: 9px; }
-    thead th:not(.corner) { min-inline-size: 214px; inline-size: 214px; }
+    #matrix thead th.corner, #matrix tbody th { min-inline-size: 116px; inline-size: 116px; padding: 9px; }
+    #matrix thead th:not(.corner) { min-inline-size: 214px; inline-size: 214px; }
     .topic { font-size: 12.5px; }
     .col-week { font-size: 13px; }
     .frame { max-block-size: 74vh; }
@@ -535,12 +588,18 @@
     </div>
     <span class="group">
       <button class="theme-btn" id="filterToggle" type="button" aria-expanded="false" aria-controls="controls">סינון</button>
+      <button class="theme-btn" id="refBtn" type="button">דף נוסחאות</button>
       <button class="theme-btn" id="viewBtn" type="button">תצוגת טבלה</button>
       <button class="theme-btn" id="themeBtn" type="button">מצב תצוגה</button>
     </span>
   </header>
 
   <section class="meter" aria-label="התקדמות">
+    <div class="meter-nums">
+      <span class="big" dir="ltr" id="doneCount">0</span>
+      <span class="of" dir="ltr">/ <span id="totalCount">0</span></span>
+      <span class="of">שאלות נפתרו</span>
+    </div>
     <svg class="meter-graph bars" id="meterGraph" viewBox="0 0 1240 46" preserveAspectRatio="none" aria-hidden="true">
       <defs><clipPath id="clip"><rect id="clipRect" x="1240" y="0" width="0" height="46"/></clipPath></defs>
       <path class="track axis"  id="axisTrack"  d=""/>
@@ -554,11 +613,6 @@
         <path class="live p0"    id="p0Live"    d=""/>
       </g>
     </svg>
-    <div class="meter-nums">
-      <span class="big" dir="ltr" id="doneCount">0</span>
-      <span class="of" dir="ltr">/ <span id="totalCount">0</span></span>
-      <span class="of">שאלות נפתרו</span>
-    </div>
     <div class="meter-meta">
       <span>סעיפים <b dir="ltr" id="partsTally">0/0</b></span>
       <span>בכוכבית <b dir="ltr" id="starTally">0/0</b></span>
@@ -643,8 +697,8 @@
   <div class="none" id="noneMsg" hidden>אין שאלות שתואמות את הסינון.</div>
 
   <footer class="note">
-    <span class="pagenote">כל כרטיס פותח את <b>התרגיל</b> ואת <b>הפתרון</b> בתוך הדף. התרגילים יושבים ב־<code>exercises/</code>, הפתרונות ב־<code>data/solutions.md</code>.</span>
-    <span class="syllabus-note">אשכולות: מצב וקיטוב &middot; אופרטורים וסיבובים &middot; המילטוניאן ודינמיקה &middot; מידע קוונטי ושזירה</span>
+    <span class="pagenote">כל כרטיס פותח את <b>התרגיל</b> ואת <b>הפתרון</b> בתוך הדף. התרגילים יושבים ב־<code>exercises/</code>, הפתרונות ב־<code>solutions/</code>.</span>
+    <span class="syllabus-note">אשכולות: יסודות ושפה בסיסית &middot; שיטות וכלי חישוב &middot; יישומים ומקרי קצה</span>
   </footer>
 
 </div>
@@ -667,6 +721,25 @@
   <div class="drawer-body" id="drawerBody"></div>
 </aside>
 
+<!-- דף העזר. נבנה רק אם קיים data/reference.json; אחרת ה-JS מדלג עליו. -->
+<aside class="drawer ref" id="refPanel" hidden role="dialog" aria-modal="true" aria-labelledby="refTitle">
+  <header class="drawer-head">
+    <div>
+      <div class="drawer-eyebrow">חומר עזר</div>
+      <h2 id="refTitle"></h2>
+      <div class="drawer-meta" id="refNote"></div>
+    </div>
+    <span class="group">
+      <button class="theme-btn" id="refClose" type="button">סגירה</button>
+    </span>
+  </header>
+  <div class="ref-tools">
+    <input id="refSearch" type="search" placeholder="חיפוש בדף העזר…" aria-label="חיפוש בדף העזר" autocomplete="off">
+    <span class="group" id="refTabs"></span>
+  </div>
+  <div class="drawer-body" id="refBody"></div>
+</aside>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 const U1 = "שבוע", UN = "שבועות", UEN = "Week";
@@ -677,7 +750,8 @@ const WEEKS = [{"id":"u01","part":"חלק א׳","n":"01","en":"Foundations","heb
 const Q = [{"id":"01-1","week":"u01","set":"01","n":1,"topic":"defs","star":true,"parts":3,"level":2,"title":"שאלת הגדרות ראשונה","desc":"תיאור קצר של מה השאלה מבקשת. זה מה שמופיע בכרטיס ובראש המגירה, והוא נכנס גם לחיפוש."},{"id":"01-2","week":"u01","set":"01","n":2,"topic":"basis","also":["defs"],"star":false,"parts":4,"level":3,"title":"מעבר לבסיס אחר","desc":"also הוא רשימת נושאים משניים — הם מופיעים בכרטיס כ׳גם:׳ ונכנסים לחיפוש, אבל השאלה יושבת בשורה של topic בלבד."},{"id":"02-1","week":"u02","set":"02","n":1,"topic":"calc","star":true,"parts":5,"level":3,"title":"חישוב ישיר","desc":"level הוא 1–5 ומצויר כסולם עמודות. parts הוא מספר הסעיפים ומוצג כ׳5 סעיפים׳."},{"id":"02-2","week":"u02","set":"02","n":2,"topic":"transf","also":["basis"],"star":false,"parts":4,"level":4,"title":"טרנספורמציה ומעבר בסיס","desc":"שימו לב שהנושא basis חוזר כאן כנושא משני אחרי שהופיע ביחידה 01 — זה מה שנותן למטריצה מבנה מחוץ לאלכסון."},{"id":"02-3","week":"u02","set":"02","n":3,"topic":"edge","star":false,"void":true,"level":2,"title":"שאלה שבוטלה","desc":"void מסמן שאלה שהוסרה מהחומר. היא מוצגת מעומעמת עם תג ׳בוטלה׳, אי אפשר לסמן אותה כנפתרה, והיא לא נספרת בהתקדמות — אבל אם יש לה פתרון אפשר עדיין לפתוח ולקרוא."},{"id":"03-1","week":"u03","set":"03","n":1,"topic":"edge","also":["calc"],"star":true,"parts":6,"level":5,"title":"מקרה קצה שמשלב הכל","desc":"lecture:true יוסיף תג ׳גם בהקלטה׳ והערה במגירה, לשאלה שהפתרון שלה ניתן בהרצאה."},{"id":"03-2","week":"u03","set":"03","n":2,"topic":"transf","star":false,"parts":3,"level":3,"lecture":true,"title":"שאלה עם פתרון בהרצאה","desc":"השאלה הזאת מדגימה את התג ׳גם בהקלטה׳. אין לה קובץ תרגיל, ולכן היא גם מדגימה את התג ׳חסר תרגיל׳ — שנעלם מעצמו ברגע שמוסיפים exercises/03-2.png."}];
 const SOL = {};
 const SOLIMG = {};
-const HASEX = new Set([]);
+const EXIMG = {};
+const HASEX = new Set(Object.keys(EXIMG));
 
 const NS = "demo";
 const KEY = NS + '.solved.v1';
@@ -1168,14 +1242,20 @@ const NAV = Q.filter(q => !q.void || hasSol(q.id)).map(q => q.id);
 function drawerHTML(q) {
   const sol = SOL[q.id];
   let h = '';
-  if (HASEX.has(q.id)) {
+  const exs = EXIMG[q.id] || [];
+  if (exs.length) {
+    /* כמו בפתרון: כל עמודי השאלה בתוך מסגרת אחת, כדי ששאלה שנפרסה על כמה
+       עמודים תיקרא כמסמך אחד רציף. */
     h += '<div class="sec-label"><span>התרגיל</span><span class="rule"></span></div>' +
       '<div class="shot-bar">' +
         '<button class="reset" id="zoomBtn" type="button">גודל מלא</button>' +
-        '<a class="reset" href="exercises/' + q.id + '.png" target="_blank" rel="noopener" ' +
+        (exs.length > 1 ? '<span class="q-parts">' + exs.length + ' עמודים</span>' : '') +
+        '<a class="reset" href="' + exs[0] + '" target="_blank" rel="noopener" ' +
           'style="text-decoration:none">פתיחה בלשונית</a>' +
       '</div>' +
-      '<div class="shot" id="shot"><img src="exercises/' + q.id + '.png" alt="תרגיל ' + q.id + ' — ' + esc(q.title) + '"></div>';
+      '<div class="shot" id="shot">' + exs.map(src =>
+        '<img src="' + src + '" alt="תרגיל ' + q.id + ' — ' + esc(q.title) + '">'
+      ).join('') + '</div>';
   } else {
     h += '<div class="sec-label"><span>התרגיל</span><span class="rule"></span></div>' +
       '<div class="sol-none">התרגיל לא הועלה' +
@@ -1247,14 +1327,22 @@ function openDrawer(id) {
   bindZoom('#zoomBtn', '#shot');
   bindZoom('#zoomSol', '.sol-shot');
 
-  drawer.hidden = false; scrim.hidden = false;
-  document.body.style.overflow = 'hidden';
+  drawer.hidden = false;
+  syncOverlay();
   el('#drawerClose').focus();
 }
 
+/* שני חלונות יכולים להיות פתוחים (שאלה מצד אחד, דף העזר מהשני), ולכן
+   הרקע האפור והנעילה של הגלילה נגזרים ממצב שניהם ולא מאחד מהם. */
+function syncOverlay() {
+  const open = !drawer.hidden || (refPanel && !refPanel.hidden);
+  scrim.hidden = !open;
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+
 function closeDrawer() {
-  drawer.hidden = true; scrim.hidden = true;
-  document.body.style.overflow = '';
+  drawer.hidden = true;
+  syncOverlay();
   openId = null;
   if (lastFocus && lastFocus.isConnected) lastFocus.focus();
 }
@@ -1277,7 +1365,7 @@ el('#body').addEventListener('click', onOpen);
 el('#listView').addEventListener('click', onOpen);
 
 el('#drawerClose').addEventListener('click', closeDrawer);
-scrim.addEventListener('click', closeDrawer);
+scrim.addEventListener('click', () => { closeDrawer(); closeRef(); });
 el('#drawerPrev').addEventListener('click', () => step(-1));
 el('#drawerNext').addEventListener('click', () => step(1));
 document.addEventListener('keydown', e => {
@@ -1287,6 +1375,114 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') step(-1);
   if (e.key === 'ArrowLeft') step(1);
 });
+
+/* ---------- דף העזר ----------
+   מוקלד כטקסט ולא מוצג כסריקה, כדי שיהיה אפשר לחפש בו באמצע פתרון שאלה.
+   נבנה רק אם data/reference.json קיים. */
+const REFERENCE = {"_":"דף העזר של הקורס — דף נוסחאות, טבלת סימונים, מה שמחלקים במבחן. אופציונלי לגמרי: מחקו את הקובץ והכפתור בכותרת פשוט לא יופיע. אחרי כל שינוי: node tools/build.js","__":"כדאי להקליד את הדף ולא להעלות אותו כצילום — ככה אפשר לחפש בו תוך כדי פתרון שאלה. אם יש גם סריקה, תנו אותה ב-scans והיא תקושר בתחתית.","title":"דף הנוסחאות","button":"דף נוסחאות","note":"משפט הסבר קצר: מה הדף הזה, ומתי מחלקים אותו.","scans":[],"_scans":"נתיבים לצילומים של המקור, למשל [\"reference/equations-1.png\"]. אופציונלי.","sections":[{"id":"formulas","name":"נוסחאות","type":"table","columns":["שם","נוסחה","מתי משתמשים"],"mono":[false,false,false],"_mono":"true לעמודה שהתוכן בה הוא קוד או מזהה — גופן אחיד וכיוון שמאל-ימין. חובה לעמודות של אסמבלי, שמות רגיסטרים וכדומה.","rows":[["נוסחה ריבועית","$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$","פתרון $ax^2+bx+c=0$"],["זהות אוילר","$e^{i\\theta} = \\cos\\theta + i\\sin\\theta$","מעבר בין ייצוג מעריכי לטריגונומטרי"],["טור גיאומטרי","$\\sum_{k=0}^{n-1} q^k = \\frac{1-q^n}{1-q}$","סכום חלקי כש-$q \\neq 1$"]],"_rows":"תא יכול להכיל נוסחה בין $...$ והיא תרונדר. מספר התאים בכל שורה חייב להיות כמספר העמודות, אחרת ה-build נופל."},{"id":"symbols","name":"סימונים","type":"table","columns":["סימון","פירוש"],"mono":[true,false],"rows":[["$\\mathbb{R}$","המספרים הממשיים"],["$\\langle u, v \\rangle$","מכפלה פנימית"],["$\\lVert v \\rVert$","נורמה"]]},{"id":"syntax","name":"קטע קוד","type":"code","_type":"code מציג בלוק אחד של טקסט בגופן אחיד — תחביר, תבנית פתרון, קטע קוד לדוגמה.","code":"# חלק מסוג code מוצג כמו שהוא, בגופן אחיד ומשמאל לימין.\n# מתאים לתחביר של שפה, לפקודות, או לשלד של פתרון.\nf(x) = ...\n  → נגזור\n  → נשווה לאפס"}]};
+const refPanel = el('#refPanel');
+let refTab = 'all', refQuery = '', refLastFocus = null;
+
+function hlEsc(s, q) {
+  if (!q) return esc(s);
+  const i = s.toLowerCase().indexOf(q);
+  if (i < 0) return esc(s);
+  return esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' +
+    esc(s.slice(i + q.length));
+}
+
+/* תא בדף העזר יכול להכיל נוסחה בין $...$ — דף נוסחאות של קורס מתמטי הוא
+   בדיוק זה. הנוסחה מרונדרת ולא מסומנת בחיפוש; הטקסט שסביבה כן. */
+function refCell(s, q) {
+  if (!s.includes('$')) return hlEsc(s, q);
+  return s.split(/\$([^$]+)\$/).map((part, i) =>
+    i % 2 ? renderMath({ tex: part, display: false }) : hlEsc(part, q)
+  ).join('');
+}
+
+function renderRef() {
+  const q = refQuery;
+  let total = 0;
+  const html = REFERENCE.sections.map(s => {
+    if (refTab !== 'all' && refTab !== s.id) return '';
+    let inner = '', n = 0;
+    if (s.type === 'table') {
+      const rows = s.rows.filter(r => !q || r.some(c => c.toLowerCase().includes(q)));
+      n = rows.length;
+      if (rows.length) {
+        inner = '<div class="ref-scroll"><table class="ref-table"><thead><tr>' +
+          s.columns.map(c => '<th>' + esc(c) + '</th>').join('') +
+          '</tr></thead><tbody>' +
+          rows.map(r => '<tr>' + r.map((c, i) =>
+            '<td' + ((s.mono || [])[i] ? ' class="mono"' : '') + '>' + refCell(c, q) + '</td>'
+          ).join('') + '</tr>').join('') +
+          '</tbody></table></div>';
+      }
+    } else if (s.type === 'code') {
+      const hit = !q || s.code.toLowerCase().includes(q);
+      n = hit ? 1 : 0;
+      if (hit) inner = '<div class="ref-code">' + hlEsc(s.code, q) + '</div>';
+    }
+    total += n;
+    if (!inner) return '';
+    return '<section class="ref-sec"><div class="sec-label"><span>' + esc(s.name) +
+      '</span><span class="rule"></span></div>' +
+      (q && s.type === 'table' ? '<div class="ref-count">' + n + ' שורות תואמות</div>' : '') +
+      inner + '</section>';
+  }).join('');
+
+  const scans = (REFERENCE.scans || []).length
+    ? '<p class="ref-scans">המקור הסרוק: ' + REFERENCE.scans.map((src, i) =>
+        '<a href="' + src + '" target="_blank" rel="noopener">עמוד ' + (i + 1) + '</a>'
+      ).join(' · ') + '</p>'
+    : '';
+
+  el('#refBody').innerHTML = (total ? html : '<div class="ref-empty">אין התאמות ל״' +
+    esc(refQuery) + '״.</div>') + scans;
+}
+
+function openRef() {
+  if (!REFERENCE) return;
+  refLastFocus = document.activeElement;
+  refPanel.hidden = false;
+  syncOverlay();
+  el('#refSearch').focus();
+}
+
+function closeRef() {
+  if (!REFERENCE || refPanel.hidden) return;
+  refPanel.hidden = true;
+  syncOverlay();
+  if (refLastFocus && refLastFocus.isConnected) refLastFocus.focus();
+}
+
+if (!REFERENCE) {
+  refPanel.remove();
+} else {
+  el('#refTitle').textContent = REFERENCE.title || 'דף עזר';
+  el('#refNote').textContent = REFERENCE.note || '';
+  el('#refTabs').innerHTML = [{ id: 'all', name: 'הכול' }, ...REFERENCE.sections]
+    .map(s => '<button class="chip" type="button" data-ref-tab="' + s.id + '" aria-pressed="' +
+      (s.id === 'all') + '">' + esc(s.name) + '</button>').join('');
+  el('#refTabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-ref-tab]');
+    if (!b) return;
+    refTab = b.dataset.refTab;
+    el('#refTabs').querySelectorAll('[data-ref-tab]').forEach(x =>
+      x.setAttribute('aria-pressed', String(x.dataset.refTab === refTab)));
+    renderRef();
+  });
+  el('#refSearch').addEventListener('input', e => {
+    refQuery = e.target.value.trim().toLowerCase();
+    renderRef();
+  });
+  el('#refClose').addEventListener('click', closeRef);
+  el('#refBtn').addEventListener('click', () => refPanel.hidden ? openRef() : closeRef());
+  document.addEventListener('keydown', e => {
+    if (!refPanel.hidden && e.key === 'Escape') { e.stopPropagation(); closeRef(); }
+  }, true);
+  renderRef();
+}
 
 /* ---------- הפילטרים ---------- */
 el('#flagFilter').addEventListener('click', () => {

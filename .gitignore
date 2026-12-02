@@ -3,3 +3,6 @@ Thumbs.db
 *.swp
 .idea/
 node_modules/
+
+# תצורת שרת התצוגה המקומי — אישית, לא חלק מהתבנית
+.claude/launch.json
